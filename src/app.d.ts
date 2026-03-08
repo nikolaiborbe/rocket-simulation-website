@@ -1,0 +1,29 @@
+// See https://svelte.dev/docs/kit/types#app.d.ts
+import type { Session } from '@auth/sveltekit';
+
+declare global {
+	namespace App {
+		// interface Error {}
+		interface Locals {
+			session: Session | null;
+		}
+		interface PageData {
+			session: Session | null;
+		}
+		// interface PageState {}
+		// interface Platform {}
+	}
+}
+
+declare module '@auth/sveltekit' {
+	interface Session {
+		user: {
+			id?: string | null;
+			name?: string | null;
+			email?: string | null;
+			image?: string | null;
+		};
+	}
+}
+
+export {};
