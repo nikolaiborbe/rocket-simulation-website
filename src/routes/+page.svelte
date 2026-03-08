@@ -11,6 +11,7 @@
 	import ConfidenceEllipse from '$lib/components/ConfidenceEllipse.svelte';
 	import TrajectoryLayer from '$lib/components/TrajectoryLayer.svelte';
 	import StatsPanel from '$lib/components/StatsPanel.svelte';
+	import WeatherPanel from '$lib/components/WeatherPanel.svelte';
 	import ProgressBar from '$lib/components/ProgressBar.svelte';
 	import SimulationForm from '$lib/components/SimulationForm.svelte';
 	import PropulseLogo from '$lib/icons/PropulseLogo.svelte';
@@ -23,12 +24,16 @@
 		fetchPastRuns,
 		loadPastRun,
 		setUserEmail,
+		launchLocation,
 	} from '$lib/stores/simulation';
 	import { DEFAULT_ROCKET, DEFAULT_UNCERTAINTY } from '$lib/types';
 
 	let mapInstance: LeafletMap | null = $state(null);
 	let sidebarOpen = $state(true);
 	let showParams = $state(false);
+
+	let mapLat = $derived($result ? $result.launch_lat : $launchLocation.lat);
+	let mapLon = $derived($result ? $result.launch_lon : $launchLocation.lon);
 
 	let session = $derived($page.data.session);
 
@@ -120,6 +125,13 @@
 			{#if $result}
 				<div class="p-4 m-4 bg-white rounded-xl border-2 border-slate-100 shadow-lg">
 					<StatsPanel result={$result} />
+				</div>
+			{/if}
+
+			<!-- Weather -->
+			{#if $result && $result.weather_temperature != null}
+				<div class="p-4 m-4 bg-white rounded-xl border-2 border-slate-100 shadow-lg">
+					<WeatherPanel result={$result} />
 				</div>
 			{/if}
 
@@ -236,7 +248,7 @@
 
 		<!-- Map -->
 		<div class="w-full h-full">
-			<MapComponent bind:mapInstance />
+			<MapComponent bind:mapInstance launchLat={mapLat} launchLon={mapLon} />
 
 			{#if $result && mapInstance}
 				<ScatterLayer

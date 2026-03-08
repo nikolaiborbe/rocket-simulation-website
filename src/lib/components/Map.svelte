@@ -2,19 +2,33 @@
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import 'leaflet/dist/leaflet.css';
-	import type { Map as LeafletMap } from 'leaflet';
+	import type { Map as LeafletMap, Marker } from 'leaflet';
 
-	let { mapInstance = $bindable() }: { mapInstance?: LeafletMap | null } = $props();
+	let {
+		mapInstance = $bindable(),
+		launchLat = 63.786667,
+		launchLon = 9.363056,
+	}: {
+		mapInstance?: LeafletMap | null;
+		launchLat?: number;
+		launchLon?: number;
+	} = $props();
 
-	const lat = 63.786667;
-	const lng = 9.363056;
+	let launchMarker: Marker | null = null;
+
+	$effect(() => {
+		if (mapInstance && launchMarker) {
+			mapInstance.setView([launchLat, launchLon], mapInstance.getZoom());
+			launchMarker.setLatLng([launchLat, launchLon]);
+		}
+	});
 
 	onMount(async () => {
 		if (!browser) return;
 
 		const L = await import('leaflet').then((m) => m.default ?? (m as any));
 
-		const map = L.map('mc-map').setView([lat, lng], 13);
+		const map = L.map('mc-map').setView([launchLat, launchLon], 13);
 
 		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			attribution: '&copy; OpenStreetMap contributors',
@@ -31,9 +45,9 @@
 			popupAnchor: [0, -8],
 		});
 
-		L.marker([lat, lng], { icon: blueDotIcon })
+		launchMarker = L.marker([launchLat, launchLon], { icon: blueDotIcon })
 			.addTo(map)
-			.bindPopup('Launch site (Tarva)');
+			.bindPopup('Launch site');
 
 		mapInstance = map;
 

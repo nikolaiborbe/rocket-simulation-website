@@ -18,6 +18,7 @@ export const result = writable<MonteCarloResult | null>(null);
 export const isRunning = writable(false);
 export const pastRuns = writable<SimulationRun[]>([]);
 export const currentInputParams = writable<SimulationInputParams | null>(null);
+export const launchLocation = writable({ lat: 63.786667, lon: 9.363056 });
 
 let ws: WebSocket | null = null;
 let userEmail: string | null = null;

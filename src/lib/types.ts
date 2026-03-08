@@ -25,6 +25,11 @@ export interface MonteCarloResult {
 	trajectories: [number, number, number][][];
 	launch_lat: number;
 	launch_lon: number;
+	weather_temperature: number | null;
+	weather_pressure: number | null;
+	weather_wind_speed: number | null;
+	weather_wind_direction: number | null;
+	weather_humidity: number | null;
 }
 
 export interface MonteCarloStatus {
@@ -70,32 +75,68 @@ export interface SimulationRun {
 }
 
 export interface RocketConfig {
+	// General
 	dry_total_mass: number;
 	rocket_radius: number;
-	inclination: number;
-	heading: number;
+	rocket_length: number;
+	center_gravity: number;
+	nose_length: number;
+	// Fins
+	fin_span: number;
+	rootchord: number;
+	tipchord: number;
+	cant_angle: number;
+	// Propellant
+	ox_volume: number;
+	ox_density: number;
+	fuel_volume: number;
+	fuel_density: number;
+	OF_ratio: number;
+	massflowrate: number;
+	// Recovery
 	drogue_cd: number;
 	drogue_area: number;
 	main_cd: number;
 	main_area: number;
 	main_trigger: number;
-	massflowrate: number;
+	// Launch
+	rail_length: number;
+	inclination: number;
+	heading: number;
 	latitude: number;
 	longitude: number;
 	elevation: number;
 }
 
 export const DEFAULT_ROCKET: RocketConfig = {
+	// General
 	dry_total_mass: 93.8,
 	rocket_radius: 0.1225,
-	inclination: 82.0,
-	heading: 225.0,
+	rocket_length: 5.085,
+	center_gravity: 2.98,
+	nose_length: 0.8,
+	// Fins
+	fin_span: 0.18,
+	rootchord: 0.28,
+	tipchord: 0.14,
+	cant_angle: 0.0,
+	// Propellant
+	ox_volume: 27.0,
+	ox_density: 998.0,
+	fuel_volume: 11.7,
+	fuel_density: 818.0,
+	OF_ratio: 3.0,
+	massflowrate: 4.3,
+	// Recovery
 	drogue_cd: 1.5,
 	drogue_area: 1.4775,
 	main_cd: 2.2,
 	main_area: 13.858,
 	main_trigger: 600.0,
-	massflowrate: 4.3,
+	// Launch
+	rail_length: 12.0,
+	inclination: 82.0,
+	heading: 225.0,
 	latitude: 63.786667,
 	longitude: 9.363056,
 	elevation: 20.0,

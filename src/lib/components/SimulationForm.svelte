@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { UncertaintyConfig, RocketConfig } from "$lib/types";
   import { DEFAULT_UNCERTAINTY, DEFAULT_ROCKET } from "$lib/types";
-  import { startMonteCarlo, isRunning } from "$lib/stores/simulation";
+  import { startMonteCarlo, isRunning, launchLocation } from "$lib/stores/simulation";
 
   let numSimulations = $state(500);
   let showAdvanced = $state(false);
@@ -20,6 +20,10 @@
   function resetRocket() {
     rocket = { ...DEFAULT_ROCKET };
   }
+
+  $effect(() => {
+    launchLocation.set({ lat: rocket.latitude, lon: rocket.longitude });
+  });
 
   let input_field_style = "text-md border rounded-xl border-gray-300 px-2 py-2"
 </script>
@@ -188,6 +192,7 @@
       Reset to defaults
     </button>
   {:else if rocketParameters}
+    <h3 class="text-xs font-semibold text-gray-500 uppercase">Structure</h3>
     <div class="grid grid-cols-2 gap-2 text-sm text-gray-600">
       <label class="flex flex-col">
         Dry mass (kg)
@@ -198,21 +203,72 @@
         <input type="number" step="0.001" bind:value={rocket.rocket_radius} class={input_field_style} disabled={$isRunning} />
       </label>
       <label class="flex flex-col">
-        Inclination (°)
-        <input type="number" step="0.5" bind:value={rocket.inclination} class={input_field_style} disabled={$isRunning} />
+        Length (m)
+        <input type="number" step="0.01" bind:value={rocket.rocket_length} class={input_field_style} disabled={$isRunning} />
       </label>
       <label class="flex flex-col">
-        Heading (°)
-        <input type="number" step="1" bind:value={rocket.heading} class={input_field_style} disabled={$isRunning} />
+        CG from top (m)
+        <input type="number" step="0.01" bind:value={rocket.center_gravity} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Nose length (m)
+        <input type="number" step="0.01" bind:value={rocket.nose_length} class={input_field_style} disabled={$isRunning} />
+      </label>
+    </div>
+
+    <h3 class="text-xs font-semibold text-gray-500 uppercase mt-2">Fins</h3>
+    <div class="grid grid-cols-2 gap-2 text-sm text-gray-600">
+      <label class="flex flex-col">
+        Fin span (m)
+        <input type="number" step="0.01" bind:value={rocket.fin_span} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Root chord (m)
+        <input type="number" step="0.01" bind:value={rocket.rootchord} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Tip chord (m)
+        <input type="number" step="0.01" bind:value={rocket.tipchord} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Cant angle (°)
+        <input type="number" step="0.5" bind:value={rocket.cant_angle} class={input_field_style} disabled={$isRunning} />
+      </label>
+    </div>
+
+    <h3 class="text-xs font-semibold text-gray-500 uppercase mt-2">Propellant</h3>
+    <div class="grid grid-cols-2 gap-2 text-sm text-gray-600">
+      <label class="flex flex-col">
+        Ox volume (L)
+        <input type="number" step="0.1" bind:value={rocket.ox_volume} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Ox density (kg/m³)
+        <input type="number" step="1" bind:value={rocket.ox_density} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Fuel volume (L)
+        <input type="number" step="0.1" bind:value={rocket.fuel_volume} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Fuel density (kg/m³)
+        <input type="number" step="1" bind:value={rocket.fuel_density} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        O/F ratio
+        <input type="number" step="0.1" bind:value={rocket.OF_ratio} class={input_field_style} disabled={$isRunning} />
       </label>
       <label class="flex flex-col">
         Mass flow (kg/s)
         <input type="number" step="0.1" bind:value={rocket.massflowrate} class={input_field_style} disabled={$isRunning} />
       </label>
-      <label class="flex flex-col">
-        Main trigger (m)
-        <input type="number" step="10" bind:value={rocket.main_trigger} class={input_field_style} disabled={$isRunning} />
-      </label>
+    </div>
+    <p class="text-xs text-gray-400">
+      Wet mass: {(rocket.dry_total_mass + rocket.ox_volume * rocket.ox_density * 0.001 + rocket.fuel_volume * rocket.fuel_density * 0.001).toFixed(1)} kg
+    </p>
+
+    <h3 class="text-xs font-semibold text-gray-500 uppercase mt-2">Recovery</h3>
+    <div class="grid grid-cols-2 gap-2 text-sm text-gray-600">
       <label class="flex flex-col">
         Drogue Cd
         <input type="number" step="0.1" bind:value={rocket.drogue_cd} class={input_field_style} disabled={$isRunning} />
@@ -228,6 +284,42 @@
       <label class="flex flex-col">
         Main area (m²)
         <input type="number" step="0.1" bind:value={rocket.main_area} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Main trigger (m)
+        <input type="number" step="10" bind:value={rocket.main_trigger} class={input_field_style} disabled={$isRunning} />
+      </label>
+    </div>
+
+    <h3 class="text-xs font-semibold text-gray-500 uppercase mt-2">Launch</h3>
+    <div class="grid grid-cols-2 gap-2 text-sm text-gray-600">
+      <label class="flex flex-col">
+        Rail length (m)
+        <input type="number" step="0.5" bind:value={rocket.rail_length} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Inclination (°)
+        <input type="number" step="0.5" bind:value={rocket.inclination} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Heading (°)
+        <input type="number" step="1" bind:value={rocket.heading} class={input_field_style} disabled={$isRunning} />
+      </label>
+    </div>
+
+    <h3 class="text-xs font-semibold text-gray-500 uppercase mt-2">Launch Location</h3>
+    <div class="grid grid-cols-3 gap-2 text-sm text-gray-600">
+      <label class="flex flex-col">
+        Latitude (°)
+        <input type="number" step="0.0001" bind:value={rocket.latitude} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Longitude (°)
+        <input type="number" step="0.0001" bind:value={rocket.longitude} class={input_field_style} disabled={$isRunning} />
+      </label>
+      <label class="flex flex-col">
+        Elevation (m)
+        <input type="number" step="1" bind:value={rocket.elevation} class={input_field_style} disabled={$isRunning} />
       </label>
     </div>
 
